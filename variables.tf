@@ -14,6 +14,23 @@ variable "enable_https" {
   default     = true
 }
 
+variable "ssl_policy" {
+  type        = string
+  nullable    = false
+  default     = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
+  description = <<EOF
+The security policy that determines which TLS protocols and ciphers are allowed on the HTTPS listener.
+The default supports TLS 1.2 and TLS 1.3, and uses post-quantum key exchange with clients that support it.
+A warning is emitted if the selected policy lacks post-quantum key exchange or allows older protocols or ciphers.
+See [Security policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html) for the list of policies.
+EOF
+
+  validation {
+    condition     = startswith(var.ssl_policy, "ELBSecurityPolicy-")
+    error_message = "ssl_policy must be the name of a load balancer security policy (starts with 'ELBSecurityPolicy-')."
+  }
+}
+
 variable "health_check_enabled" {
   description = "Enable and configure health checking for the service from the load balancer."
   type        = bool

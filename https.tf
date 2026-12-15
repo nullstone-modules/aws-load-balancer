@@ -17,7 +17,26 @@ resource "aws_lb_listener" "http-redirect-to-https" {
 }
 
 locals {
-  ssl_policy = "ELBSecurityPolicy-TLS13-1-2-Res-2021-06"
+  // Policies that support post-quantum key exchange, require TLS 1.2+, and exclude ciphers without forward secrecy or using SHA-1.
+  // See https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html
+  strong_ssl_policies = [
+    "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09",
+    "ELBSecurityPolicy-TLS13-1-2-PQ-2025-09",
+    "ELBSecurityPolicy-TLS13-1-3-PQ-2025-09",
+    "ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09",
+    "ELBSecurityPolicy-TLS13-1-2-FIPS-PQ-2025-09",
+    "ELBSecurityPolicy-TLS13-1-3-FIPS-PQ-2025-09",
+    "ELBSecurityPolicy-TLS13-1-2-CNSA2-INTEROP2-FIPS-PQ-2026-07",
+    "ELBSecurityPolicy-TLS13-1-3-CNSA2-INTEROP1-FIPS-PQ-2026-07",
+  ]
+}
+
+// This emits a warning without blocking the plan or apply.
+check "strong_ssl_policy" {
+  assert {
+    condition     = !var.enable_https || contains(local.strong_ssl_policies, var.ssl_policy)
+    error_message = "ssl_policy ${var.ssl_policy} is not a recommended policy. It may lack post-quantum key exchange, or allow older protocols or ciphers."
+  }
 }
 
 resource "aws_lb_listener" "https" {
@@ -26,7 +45,7 @@ resource "aws_lb_listener" "https" {
   load_balancer_arn = aws_lb.this.arn
   protocol          = "HTTPS"
   port              = 443
-  ssl_policy        = local.ssl_policy
+  ssl_policy        = var.ssl_policy
   certificate_arn   = local.certificate_arn
   tags              = local.tags
 
