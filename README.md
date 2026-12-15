@@ -17,6 +17,21 @@ SSL Termination is performed at the Load Balancer -- traffic from the Load Balan
 If enabled, a secondary Load Balancer listener is configured on port 80 to redirect `http://<subdomain>` to `https://<subdomain>`.
 This ensures users connect appropriately to the HTTPS listener. 
 
+### TLS policy
+
+By default, the HTTPS listener uses `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`.
+This policy supports TLS 1.2 and TLS 1.3, and offers hybrid post-quantum key exchange (e.g. `X25519MLKEM768`) to TLS 1.3 clients.
+Clients that do not support post-quantum key exchange connect using classical key exchange.
+
+Use `var.ssl_policy` to choose a different [security policy](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html).
+If the policy lacks post-quantum key exchange or allows older protocols or ciphers, the plan and apply emit a warning.
+
+To check which key exchange is used (requires OpenSSL 3.5+):
+
+```shell
+openssl s_client -connect <subdomain>:443 -servername <subdomain> -groups X25519MLKEM768:X25519 </dev/null
+```
+
 ## Security
 
 When SSL is enabled, the Load Balancer allows traffic from the internet to port 443 and port 80.
