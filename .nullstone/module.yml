@@ -12,3 +12,6 @@ type: load-balancer/aws
 appCategories:
     - container
 is_public: true
+tool_name: opentofu
+include: []
+source_url: https://github.com/nullstone-modules/aws-load-balancer
