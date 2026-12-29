@@ -34,6 +34,8 @@ locals {
       type = "generic"
       unit = "count"
 
+      // AWS only reports the 4xx and 5xx counts for minutes that had at least one such response
+      // FILL plots the other minutes as 0 instead of leaving them without data
       mappings = {
         requests_total = {
           account_id  = local.account_id
@@ -42,19 +44,31 @@ locals {
           metric_name = "RequestCount"
           dimensions  = local.dims
         }
+        requests_5xx_raw = {
+          account_id        = local.account_id
+          stat              = "Sum"
+          namespace         = "AWS/ApplicationELB"
+          metric_name       = "HTTPCode_Target_5XX_Count"
+          dimensions        = local.dims
+          hide_from_results = true
+        }
         requests_5xx = {
-          account_id  = local.account_id
-          stat        = "Sum"
-          namespace   = "AWS/ApplicationELB"
-          metric_name = "HTTPCode_Target_5XX_Count"
-          dimensions  = local.dims
+          account_id = local.account_id
+          dimensions = {}
+          expression = "FILL(requests_5xx_raw, 0)"
+        }
+        requests_4xx_raw = {
+          account_id        = local.account_id
+          stat              = "Sum"
+          namespace         = "AWS/ApplicationELB"
+          metric_name       = "HTTPCode_Target_4XX_Count"
+          dimensions        = local.dims
+          hide_from_results = true
         }
         requests_4xx = {
-          account_id  = local.account_id
-          stat        = "Sum"
-          namespace   = "AWS/ApplicationELB"
-          metric_name = "HTTPCode_Target_4XX_Count"
-          dimensions  = local.dims
+          account_id = local.account_id
+          dimensions = {}
+          expression = "FILL(requests_4xx_raw, 0)"
         }
       }
     },

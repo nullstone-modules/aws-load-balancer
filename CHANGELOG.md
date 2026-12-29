@@ -1,3 +1,8 @@
+# 0.8.1 (Dec 29, 2026)
+* Fixed the requests chart drawing misleading lines for 4xx and 5xx responses: minutes with no such responses are now reported as `0` instead of having no data.
+* Upgraded Terraform providers.
+* Use `aws_tags` instead of `tags`.
+
 # 0.8.0 (Dec 15, 2026)
 * Upgraded the default SSL policy to `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`, which adds post-quantum key exchange. Supported protocols and ciphers are unchanged; the listener is updated in place on the next apply.
 * Added `var.ssl_policy` to choose a different SSL policy. A warning is emitted if the policy lacks post-quantum key exchange or allows older protocols or ciphers.
